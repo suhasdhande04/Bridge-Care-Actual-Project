@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block title %}Lab Portal - BridgeCare{% endblock %}
+{% block nav_subtitle %}Lab Technician{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 mb-5">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="fw-bold text-dark">Live Diagnostic Queue</h2>
+            <p class="text-muted">Manage incoming patients and process tests.</p>
+        </div>
+    </div>
+
+    <div class="glass-card h-100 overflow-hidden">
+        <div class="bg-white border-bottom py-3 px-4 d-flex justify-content-between align-items-center">
+            <h5 class="mb-0 fw-bold text-dark">Pending Tests</h5>
+            <button class="btn btn-sm btn-outline-primary rounded-pill px-3" onclick="location.reload()"><i class="bi bi-arrow-clockwise me-1"></i>Sync Data</button>
+        </div>
+        <div class="p-0 table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-4 py-3 text-muted">Joined At</th>
+                        <th class="py-3 text-muted">Patient Name</th>
+                        <th class="py-3 text-muted">Test Type</th>
+                        <th class="py-3 text-muted">Status</th>
+                        <th class="py-3 text-muted">Live Wait Time</th>
+                        <th class="text-end pe-4 py-3 text-muted">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if not lab_queue %}
+                    <tr>
+                        <td colspan="6" class="text-center py-5 text-muted">
+                            <i class="bi bi-inbox fs-1 d-block mb-2 opacity-50"></i>
+                            Queue is clear.
+                        </td>
+                    </tr>
+                    {% endif %}
+
+                    {% for q in lab_queue %}
+                    <tr class="{% if q.status == 'In Progress' %}table-warning{% endif %}">
+                        <td class="ps-4 text-secondary">{{ q.joined_at }}</td>
+                        <td class="fs-6 fw-bold text-dark">{{ q.patient_name }}</td>
+                        <td><span class="badge bg-info text-dark">{{ q.test_type }}</span></td>
+                        <td>
+                            {% if q.status == 'Pending' %}
+                                <span class="badge bg-secondary">Pending</span>
+                            {% elif q.status == 'In Progress' %}
+                                <span class="badge bg-warning text-dark"><i class="bi bi-hourglass-split me-1"></i>In Progress</span>
+                            {% else %}
+                                <span class="badge bg-success">{{ q.status }}</span>
+                            {% endif %}
+                        </td>
+                        <td class="fw-bold text-danger">{{ q.eta_display }}</td>
+                        <td class="text-end pe-4">
+                            {% if q.status == 'Pending' %}
+                            <a href="/start_lab/{{ q.id }}" class="btn btn-sm btn-warning fw-bold rounded-pill"><i class="bi bi-play-circle"></i> Start</a>
+                            {% elif q.status == 'In Progress' %}
+                            <a href="/complete_lab/{{ q.id }}" class="btn btn-sm btn-success fw-bold rounded-pill"><i class="bi bi-check-circle"></i> Complete</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

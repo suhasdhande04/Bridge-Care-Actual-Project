@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+
+{% block title %}Find Care - BridgeCare{% endblock %}
+{% block nav_subtitle %}Doctor Directory{% endblock %}
+
+{% block content %}
+<div class="container mt-4 mb-5">
+    <div class="row g-4">
+        
+        <div class="col-md-5">
+            <div class="glass-card p-4 border-top border-4 border-primary h-100">
+                <h4 class="fw-bold text-primary mb-3"><i class="bi bi-robot me-2"></i>Smart Matchmaker</h4>
+                <p class="text-muted mb-4">Not sure who to see? Select your symptom and our Analytics Engine will route you to the correct specialist.</p>
+                
+                <select class="form-select form-select-lg mb-3 shadow-sm border-0 bg-light" id="symptomSelector" onchange="suggestDoctor()">
+                    <option value="" selected disabled>Select your symptom...</option>
+                    {% for symptom, specialist in symptom_mapping.items() %}
+                        <option value="{{ specialist }}">{{ symptom }}</option>
+                    {% endfor %}
+                </select>
+
+                <div id="recommendationBox" class="alert alert-success d-none mt-4 fade-in glass-card border-success border-2">
+                    <p class="mb-1 text-muted text-uppercase fw-bold" style="font-size: 0.8rem;">Recommended Specialist</p>
+                    <span id="specialistResult" class="fs-4 fw-bold text-success"></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-7">
+            <h4 class="fw-bold text-dark mb-4">Available Doctors</h4>
+            
+            <div class="row g-3">
+                {% for doc in doctors %}
+                <div class="col-12">
+                    <div class="glass-card p-3 border-start border-4 border-info">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div class="d-flex align-items-center">
+                                <div class="bg-primary bg-opacity-10 text-primary d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px; border-radius: 50%;">
+                                    <i class="bi bi-person-badge fs-3"></i>
+                                </div>
+                                <div>
+                                    <h5 class="fw-bold mb-0">Dr. {{ doc['username'] }}</h5>
+                                    <small class="text-muted"><i class="bi bi-patch-check-fill text-primary me-1"></i>BridgeCare Certified</small>
+                                </div>
+                            </div>
+                            <button class="btn btn-premium rounded-pill px-4" onclick="openBooking('{{ doc['username'] }}')">Book Slot</button>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+
+                {% if not doctors %}
+                    <div class="col-12">
+                        <div class="alert alert-warning glass-card border-0">No doctors are currently registered on the platform.</div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Booking Modal (Custom styling inside a glass card) -->
+    <div id="bookingModal" class="glass-card d-none mt-5 p-5 fade-in mx-auto" style="max-width: 600px; border-top: 5px solid var(--success) !important;">
+        <div class="text-center mb-4">
+            <h3 class="fw-bold text-success mb-1">Confirm Appointment</h3>
+            <p class="text-muted">Secure your spot with the specialist.</p>
+        </div>
+        
+        <form method="POST" action="/book_appointment">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="fw-bold text-muted small text-uppercase">Doctor</label>
+                    <input type="text" id="modalDoctorName" name="doctor_name" class="form-control form-control-lg bg-light border-0" readonly>
+                </div>
+                <div class="col-md-6">
+                    <label class="fw-bold text-muted small text-uppercase">Preferred Date</label>
+                    <input type="date" name="appointment_date" class="form-control form-control-lg bg-light border-0 shadow-sm" required>
+                </div>
+                <div class="col-12">
+                    <label class="fw-bold text-muted small text-uppercase mt-2">What are your symptoms?</label>
+                    <input type="text" name="symptom" class="form-control form-control-lg bg-light border-0 shadow-sm" required placeholder="e.g. Fever, Chest Pain">
+                </div>
+            </div>
+            
+            <div class="alert alert-info border-0 bg-info bg-opacity-10 text-dark text-center mt-4 mb-4 rounded-3 p-3">
+                <h5 class="fw-bold mb-1"><i class="bi bi-wallet2 me-2"></i>Consultation Fee: ₹500</h5>
+                <small class="text-muted">Payment will be processed securely via BridgeCare gateway.</small>
+            </div>
+
+            <div class="d-flex justify-content-between mt-2">
+                <button type="button" class="btn btn-light text-muted fw-bold rounded-pill px-4" onclick="closeBooking()">Cancel</button>
+                <button type="submit" class="btn btn-success fw-bold rounded-pill px-5 shadow-sm">Pay ₹500 & Confirm</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function suggestDoctor() {
+        const selector = document.getElementById('symptomSelector');
+        const resultBox = document.getElementById('recommendationBox');
+        const specialistText = document.getElementById('specialistResult');
+        
+        if(selector.value) {
+            specialistText.innerText = selector.value;
+            resultBox.classList.remove('d-none');
+            resultBox.classList.add('fade-in');
+        }
+    }
+
+    function openBooking(doctorName) {
+        const modal = document.getElementById('bookingModal');
+        modal.classList.remove('d-none');
+        document.getElementById('modalDoctorName').value = doctorName;
+        modal.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function closeBooking() {
+        document.getElementById('bookingModal').classList.add('d-none');
+    }
+</script>
+{% endblock %}
